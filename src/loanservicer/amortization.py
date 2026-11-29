@@ -27,7 +27,9 @@ def level_payment(balance: int, rate_mp: int, months: int) -> int:
     """Level monthly principal and interest payment, in cents."""
     if months <= 0:
         raise ValueError("months must be positive")
-    if balance <= 0:
+    if balance < 0:
+        raise ValueError("balance can't be negative")
+    if balance == 0:
         return 0
     if rate_mp == 0:
         return ceil_div(balance, months)
@@ -68,6 +70,13 @@ def schedule(
     start_n: int = 1,
 ) -> list[Row]:
     """Full schedule from `balance` over `months` installments at a fixed rate."""
+    if months > 0 and not 0 <= io_months < months:
+        raise ValueError("io_months must be at least 0 and fewer than months, or the principal is never repaid")
+    if payment is not None and balance > 0 and payment < monthly_interest(balance, rate_mp):
+        raise ValueError(
+            f"payment {payment} is below the first month's interest {monthly_interest(balance, rate_mp)}; "
+            "the balance would never shrink"
+        )
     rows: list[Row] = []
     amort_months = months - io_months
     pmt = payment if payment is not None else level_payment(balance, rate_mp, max(amort_months, 1))

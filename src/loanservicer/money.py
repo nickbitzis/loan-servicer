@@ -53,7 +53,9 @@ def fmt(cents: int) -> str:
 
 
 def fmt_rate(rate_mp: int) -> str:
-    return f"{rate_mp // 1000}.{rate_mp % 1000:03d}%"
+    sign = "-" if rate_mp < 0 else ""
+    r = abs(rate_mp)
+    return f"{sign}{r // 1000}.{r % 1000:03d}%"
 
 
 def add_months(d: date, n: int) -> date:
